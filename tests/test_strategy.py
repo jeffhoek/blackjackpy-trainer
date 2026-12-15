@@ -121,3 +121,20 @@ class TestStrategyErrors:
     def test_unknown_dealer_card(self, multi_deck_strategy):
         with pytest.raises(KeyError):
             multi_deck_strategy.get_correct_action("16", "X")
+
+
+class TestFormatTableOrder:
+    def _keys(self, lines):
+        return [line.split("\x1b")[0].strip() for line in lines[2:]]
+
+    def test_default_uses_csv_order(self):
+        strategy = Strategy(Path(__file__).parent.parent / "data" / "single-deck.csv")
+        lines = strategy.format_table("t", row_keys={"TT", "20", "A9"})
+        assert self._keys(lines) == ["20", "A9", "TT"]
+
+    def test_row_order_overrides_csv_order(self):
+        strategy = Strategy(Path(__file__).parent.parent / "data" / "single-deck.csv")
+        lines = strategy.format_table(
+            "t", row_keys={"TT", "20", "A9"}, row_order=["A9", "TT", "20"]
+        )
+        assert self._keys(lines) == ["A9", "TT", "20"]

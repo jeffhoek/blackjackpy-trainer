@@ -217,11 +217,23 @@ class Strategy:
         is_correct = player_action.upper() == correct
         return is_correct, correct, exception
 
-    def format_table(self, title: str, row_keys: set[str] | None = None) -> list[str]:
-        """Return the strategy table as a list of formatted lines (with ANSI color)."""
+    def format_table(
+        self,
+        title: str,
+        row_keys: set[str] | None = None,
+        row_order: list[str] | None = None,
+    ) -> list[str]:
+        """Return the strategy table as a list of formatted lines (with ANSI color).
+
+        Rows appear in CSV order unless row_order is given, in which case
+        they appear in that order. row_keys, if given, filters the rows.
+        """
         dealer_cols = self.DEALER_CARDS
         lines = [f"\n{title}\n", "      " + "".join(f"{c:>5}" for c in dealer_cols)]
-        for key in self._table:
+        keys = row_order if row_order is not None else list(self._table)
+        for key in keys:
+            if key not in self._table:
+                continue
             if row_keys is not None and key not in row_keys:
                 continue
             cells = []
@@ -235,7 +247,12 @@ class Strategy:
             lines.append(f"  {key:>4}{''.join(cells)}")
         return lines
 
-    def print_table(self, title: str, row_keys: set[str] | None = None) -> None:
+    def print_table(
+        self,
+        title: str,
+        row_keys: set[str] | None = None,
+        row_order: list[str] | None = None,
+    ) -> None:
         """Print the strategy table as a formatted ASCII table with color coding."""
-        for line in self.format_table(title, row_keys=row_keys):
+        for line in self.format_table(title, row_keys=row_keys, row_order=row_order):
             print(line)
