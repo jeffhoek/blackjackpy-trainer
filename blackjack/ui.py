@@ -211,7 +211,7 @@ def run_training_loop(trainer: Trainer) -> None:
 
 def show_strategy_table(rules: "Rules", data_dir: Path) -> None:
     """Prompt user to view the strategy chart, then display it."""
-    from .levels import get_keys_for_level
+    from .levels import get_display_order, get_keys_for_level
 
     choice = input("\nView strategy chart for this level? (y/n) [y]: ").strip().lower()
     if choice not in ("", "y", "yes"):
@@ -225,7 +225,9 @@ def show_strategy_table(rules: "Rules", data_dir: Path) -> None:
     from .strategy import Strategy
 
     strategy = Strategy(data_dir / rules.strategy_file)
-    strategy.print_table(title, row_keys=row_keys)
+    strategy.print_table(
+        title, row_keys=row_keys, row_order=get_display_order(rules.level)
+    )
 
     print("\nPress any key to begin training...")
     getch()

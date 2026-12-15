@@ -5,7 +5,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from blackjack.levels import LEVEL_NAMES, get_keys_for_level
+from blackjack.levels import LEVEL_NAMES, get_display_order, get_keys_for_level
 from blackjack.metrics import create_metrics_client
 from blackjack.strategy import Strategy
 from blackjack.ui import main
@@ -46,6 +46,7 @@ def print_table(args: argparse.Namespace) -> None:
         sys.exit(1)
     title = args.table.replace("-", " ").title() + " Basic Strategy"
     row_keys = None
+    row_order = None
     if args.level is not None:
         try:
             row_keys = get_keys_for_level(args.level)
@@ -54,8 +55,9 @@ def print_table(args: argparse.Namespace) -> None:
             sys.exit(1)
         level_name = LEVEL_NAMES.get(args.level, f"Level {args.level}")
         title += f" \u2014 Level {args.level}: {level_name}"
+        row_order = get_display_order(args.level)
     strategy = Strategy(csv_path)
-    strategy.print_table(title, row_keys=row_keys)
+    strategy.print_table(title, row_keys=row_keys, row_order=row_order)
 
 
 def cli() -> None:

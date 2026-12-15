@@ -2,7 +2,13 @@
 
 import pytest
 
-from blackjack.levels import LEVEL_KEYS, LEVEL_NAMES, get_keys_for_level
+from blackjack.levels import (
+    LEVEL_DISPLAY_ORDER,
+    LEVEL_KEYS,
+    LEVEL_NAMES,
+    get_display_order,
+    get_keys_for_level,
+)
 
 
 # All 34 strategy keys in a standard blackjack game
@@ -135,3 +141,19 @@ class TestLevelNames:
 
     def test_level_7_name(self):
         assert LEVEL_NAMES[7] == "Expert"
+
+
+class TestDisplayOrder:
+    @pytest.mark.parametrize("level", sorted(LEVEL_DISPLAY_ORDER))
+    def test_display_order_matches_level_keys(self, level):
+        """Display order contains exactly the level's keys, each once."""
+        order = LEVEL_DISPLAY_ORDER[level]
+        assert len(order) == len(set(order))
+        assert set(order) == set(LEVEL_KEYS[level])
+
+    def test_level_4_groups_stand_hands_first(self):
+        assert get_display_order(4)[:6] == ["A9", "TT", "20", "19", "18", "17"]
+
+    def test_unlisted_level_uses_csv_order(self):
+        assert get_display_order(1) is None
+        assert get_display_order(0) is None

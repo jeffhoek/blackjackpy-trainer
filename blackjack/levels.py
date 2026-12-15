@@ -65,6 +65,37 @@ LEVEL_KEYS: dict[int, list[str]] = {
     ],
 }
 
+# Chart display order for levels whose rows read better grouped by action
+# than in the strategy table's natural order. Levels not listed here are
+# displayed in CSV order.
+LEVEL_DISPLAY_ORDER: dict[int, list[str]] = {
+    4: [
+        # Stand
+        "A9", "TT", "20", "19", "18", "17",
+        # Double
+        "11",
+        # Hit
+        "7", "6", "5",
+        # Split
+        "AA", "88",
+    ],
+    5: [
+        # Stand (vs most / low dealer cards)
+        "A8", "14", "13",
+        # Double (55 plays exactly like hard 10)
+        "10", "55",
+        # Hit (single deck: double vs 5-6)
+        "8",
+        # Split vs low dealer cards
+        "66", "33", "22",
+    ],
+}
+
+
+def get_display_order(level: int) -> list[str] | None:
+    """Return the chart row order for a level, or None for CSV order."""
+    return LEVEL_DISPLAY_ORDER.get(level)
+
 
 def get_keys_for_level(level: int) -> set[str]:
     """Return the set of allowed strategy keys for a given level.

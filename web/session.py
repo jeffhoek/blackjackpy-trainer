@@ -8,7 +8,7 @@ import asyncio
 import time
 from pathlib import Path
 
-from blackjack.levels import LEVEL_NAMES, get_keys_for_level
+from blackjack.levels import LEVEL_NAMES, get_display_order, get_keys_for_level
 from blackjack.rules import Rules
 from blackjack.strategy import Action, Strategy
 from blackjack.trainer import Trainer
@@ -149,7 +149,9 @@ class WebSession:
         title = f"{table_name} Basic Strategy \u2014 Level {rules.level}: {level_name}"
         row_keys = get_keys_for_level(rules.level)
         strategy = Strategy(self._data_dir / rules.strategy_file)
-        lines = strategy.format_table(title, row_keys=row_keys)
+        lines = strategy.format_table(
+            title, row_keys=row_keys, row_order=get_display_order(rules.level)
+        )
         await self.send("\r\n" + "\r\n".join(lines) + "\r\n")
         await self.send("\r\nPress any key to begin training...\r\n")
         await self.recv_char()
